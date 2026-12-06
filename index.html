@@ -6614,8 +6614,45 @@ document.addEventListener('click',function(event){
         } catch (e) {}
       };
       lockFields(document);
+
+      // Public copy only: remove every edit / add / delete / send / upload control from the interface
+      const st = document.createElement('style');
+      st.textContent = '.ro-hide{display:none !important;} .wa-group-dock,.lock-row{display:none !important;}';
+      document.head.appendChild(st);
+
+      const roIsEditControl = (el) => {
+        if (!el || el.nodeType !== 1) return false;
+        const tag = el.tagName;
+        if (tag === 'INPUT' && el.type === 'file') return true;
+        if (tag === 'LABEL') {
+          if (el.querySelector && el.querySelector('input[type="file"]')) return true;
+          const f = el.htmlFor ? document.getElementById(el.htmlFor) : null;
+          if (f && f.type === 'file') return true;
+        }
+        if (tag !== 'BUTTON' && tag !== 'LABEL' && tag !== 'A' && el.getAttribute('role') !== 'button') return false;
+        const code = el.getAttribute('onclick') || '';
+        if (!code) return false;
+        if (/exportStateJson\s*\(|downloadStandaloneSnapshot\s*\(/.test(code)) return true;
+        // like buttons are part of the visible tweet content: keep them (still blocked from changing anything)
+        const cleaned = code.replace(/toggleTweetLike\s*\([^)]*\)/g, '');
+        return RO_BLOCKED.test(cleaned);
+      };
+
+      const hideEditControls = (root) => {
+        try {
+          if (root.nodeType !== 1 && root.nodeType !== 9) return;
+          if (root.nodeType === 1 && roIsEditControl(root)) root.classList.add('ro-hide');
+          root.querySelectorAll('button, label, a, input[type="file"], [role="button"]').forEach((el) => {
+            if (roIsEditControl(el)) el.classList.add('ro-hide');
+          });
+        } catch (e) {}
+      };
+      hideEditControls(document);
+
       new MutationObserver((muts) => {
-        muts.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) lockFields(n); }));
+        muts.forEach((m) => m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) { lockFields(n); hideEditControls(n); }
+        }));
       }).observe(document.body, { childList: true, subtree: true });
     }
 
