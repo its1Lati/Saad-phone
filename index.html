@@ -6775,7 +6775,17 @@ document.addEventListener('click',function(event){
 
     function bootAfterLoad() {
       let started = false;
-      const go = () => { if (started) return; started = true; initPhoneSimulation(); };
+      const go = () => {
+        if (started) return;
+        started = true;
+        if (READ_ONLY) {
+          // Public copy: every visit starts on the lock screen (in memory only, nothing is saved)
+          state.unlocked = false;
+          const ub = document.querySelector('.unlock-btn');
+          if (ub) ub.textContent = 'فتح';
+        }
+        initPhoneSimulation();
+      };
       const timeout = new Promise((r) => setTimeout(r, 8000));
       Promise.race([loadPersistedState().catch((e) => console.error(e)), timeout])
         .then(() => (READ_ONLY ? Promise.race([resolveMediaLayout(), new Promise((r) => setTimeout(r, 7000))]) : null))
