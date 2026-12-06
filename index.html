@@ -3223,12 +3223,12 @@ document.addEventListener('click',function(event){
           hour12: true
         }).format(now);
 
-        lockClock = new Intl.DateTimeFormat('en-GB', {
+        lockClock = new Intl.DateTimeFormat('en-US', {
           timeZone: 'Asia/Riyadh',
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false
-        }).format(now);
+          hour12: true
+        }).format(now).replace(/\s*[AaPp]\.?[Mm]\.?$/, '');
 
         lockDate = new Intl.DateTimeFormat('ar-SA', {
           timeZone: 'Asia/Riyadh',
